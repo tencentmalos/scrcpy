@@ -94,6 +94,7 @@ public class Controller implements AsyncProcessor, VirtualDisplayListener {
     private final boolean clipboardAutosync;
     private final boolean powerOn;
     private final boolean keepActive;
+    private final ControlInterceptor interceptor;
 
     private final KeyCharacterMap charMap = KeyCharacterMap.load(KeyCharacterMap.VIRTUAL_KEYBOARD);
 
@@ -125,6 +126,7 @@ public class Controller implements AsyncProcessor, VirtualDisplayListener {
             this.clipboardAutosync = false;
             this.powerOn = false;
             this.keepActive = false;
+            this.interceptor = null;
             return;
         }
 
@@ -133,6 +135,7 @@ public class Controller implements AsyncProcessor, VirtualDisplayListener {
         this.clipboardAutosync = options.getClipboardAutosync();
         this.powerOn = options.getPowerOn();
         this.keepActive = options.getKeepActive();
+        this.interceptor = ControlInterceptor.create(options);
         initPointers();
         sender = new DeviceMessageSender(controlChannel);
 
@@ -283,6 +286,9 @@ public class Controller implements AsyncProcessor, VirtualDisplayListener {
                 Ln.e("Controller error", e);
             } finally {
                 Ln.d("Controller stopped");
+                if (interceptor != null) {
+                    interceptor.close();
+                }
                 if (uhidManager != null) {
                     uhidManager.closeAll();
                 }
@@ -328,6 +334,10 @@ public class Controller implements AsyncProcessor, VirtualDisplayListener {
         } catch (IOException e) {
             // this is expected on close
             return false;
+        }
+
+        if (interceptor != null && interceptor.intercept(msg)) {
+            return true;
         }
 
         int type = msg.getType();
