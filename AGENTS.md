@@ -8,6 +8,8 @@ This branch is an official release of [scrcpy](https://github.com/Genymobile/scr
 |---|---|
 | `server/.../control/ControlInterceptor.java` | New. Lets a class that is compiled in from outside handle control messages |
 | `server/.../control/Controller.java` | About 10 lines that ask it. Without such a class nothing changes |
+| `server/.../video/CaptureProvider.java` | New. Lets a class from outside provide the video of a session |
+| `server/.../Server.java` | About 5 lines that ask it. Without such a class nothing changes |
 | `AGENTS.md`, `CLAUDE.md` | New |
 
 `git diff --stat <release tag>` must not show more than that. Code for one kind of device belongs outside of this repository.
